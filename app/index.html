@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="日语词典">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<script>window.addEventListener('load',function(){if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}});</script>
+</head>
+<body>
+<header class="topbar">
+  <h1 id="pageTitle">查单词</h1>
+  <button id="installBtn" class="install-btn hidden" type="button" aria-label="安装到主屏幕">安装</button>
+</header>
+
+<main id="view" class="view">
+  <section id="view-dict" class="panel active">
+    <form id="dictForm" class="searchbar" role="search" autocomplete="off">
+      <input id="dictInput" type="search" inputmode="search" placeholder="输入日语、假名、罗马字或中文" aria-label="查单词">
+      <button type="submit" aria-label="搜索">搜索</button>
+    </form>
+    <div id="levelChips" class="chips" role="tablist" aria-label="等级筛选">
+      <button class="chip active" data-level="">全部</button>
+      <button class="chip" data-level="N5">N5</button>
+      <button class="chip" data-level="N4">N4</button>
+      <button class="chip" data-level="N3">N3</button>
+      <button class="chip" data-level="N2">N2</button>
+      <button class="chip" data-level="N1">N1</button>
+    </div>
+    <div id="dictStatus" class="status"></div>
+    <ul id="dictResults" class="list" role="list"></ul>
+  </section>
+
+  <section id="view-grammar" class="panel">
+    <form id="grammarForm" class="searchbar" role="search" autocomplete="off">
+      <input id="grammarInput" type="search" inputmode="search" placeholder="搜索语法，如 に際して、如果" aria-label="查语法">
+      <button type="submit" aria-label="搜索">搜索</button>
+    </form>
+    <div id="grammarTabs" class="chips" role="tablist" aria-label="等级">
+      <button class="chip active" data-level="N5">N5</button>
+      <button class="chip" data-level="N4">N4</button>
+      <button class="chip" data-level="N3">N3</button>
+      <button class="chip" data-level="N2">N2</button>
+      <button class="chip" data-level="N1">N1</button>
+    </div>
+    <p class="hint">中文释义由 AI 生成，仅供参考。点击条目查看接续、说明和例句。</p>
+    <ul id="grammarResults" class="list" role="list"></ul>
+  </section>
+
+  <section id="view-book" class="panel">
+    <div class="book-head">
+      <div>
+        <h2>错题本</h2>
+        <p id="bookSummary" class="hint"></p>
+      </div>
+      <button id="startTestBtn" class="primary" type="button">开始测试</button>
+    </div>
+    <p class="hint">在单词详情里点“加入错题本”。测试时每次最多 10 个词，先复习再做题，连续答对两次就会自动移出。</p>
+    <div id="testArea" class="test-area hidden"></div>
+    <ul id="bookList" class="list" role="list"></ul>
+  </section>
+
+  <section id="view-about" class="panel">
+    <h2>关于</h2>
+    <p>这是一个离线可用的日语学习工具，按 JLPT N5 到 N1 整理单词和语法，适合个人自学使用。</p>
+    <h3>数据来源</h3>
+    <ul class="about-list">
+      <li>单词与语法条目：OpenJLPT（CC BY-SA 4.0）</li>
+      <li>中文释义与例句：5mdld/anki-jlpt-decks（CC BY-NC 4.0）</li>
+      <li>日中词典数据：lxl66566/Japanese-Chinese-thesaurus（The Unlicense）</li>
+      <li>语法中文译文：由 AI 根据英文释义翻译生成，仅供参考</li>
+    </ul>
+    <h3>使用说明</h3>
+    <ul class="about-list">
+      <li>在 iPhone 的 Safari 中打开后，点“分享”，再选“添加到主屏幕”，即可像 App 一样使用。</li>
+      <li>首次打开需要联网下载数据，之后文字内容可离线查看。</li>
+      <li>错题本保存在本机浏览器中，清除网站数据会一并删除。</li>
+    </ul>
+    <p class="hint">本项目仅用于个人学习，不用于商业用途。</p>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="主导航">
+  <button class="tab active" data-view="dict" type="button">查词</button>
+  <button class="tab" data-view="grammar" type="button">语法</button>
+  <button class="tab" data-view="book" type="button">错题本<span id="bookBadge" class="badge hidden"></span></button>
+  <button class="tab" data-view="about" type="button">关于</button>
+</nav>
+
+<div id="sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div id="sheetBackdrop" class="sheet-backdrop"></div>
+  <div class="sheet-card">
+    <div class="sheet-handle"></div>
+    <button id="sheetClose" class="sheet-close" type="button" aria-label="关闭">关闭</button>
+    <div id="sheetBody" class="sheet-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script src="./app.js"></script>
+</body>
+</html>
