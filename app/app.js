@@ -93,12 +93,19 @@
       if (lv && x.l !== lv) continue;
       let s = 0;
       const w = x.w || '', r = x.r || '', rm = x.rm || '', z = x.z || '';
+      const variants = (x.o || []).concat(x.a || []);
+      const vExact = variants.some((t) => t === q);
+      const vStart = !vExact && variants.some((t) => t.startsWith(q));
+      const vSub = !vExact && !vStart && variants.some((t) => t.indexOf(q) >= 0);
       if (w === q || r === hira || rm === lower) s = 100;
+      else if (vExact) s = 95;
       else if (w.startsWith(q) || r.startsWith(hira) || rm.startsWith(lower)) s = 80;
+      else if (vStart) s = 75;
       else if (z && (z === q)) s = 70;
       else if (z && z.indexOf(q) === 0) s = 60;
       else if (w.indexOf(q) === 0 && q.length > 1) s = 55;
       else if (w.indexOf(q) >= 0 || r.indexOf(hira) >= 0 || rm.indexOf(lower) >= 0) s = 40;
+      else if (vSub) s = 38;
       else if (z && z.indexOf(q) >= 0) s = 30;
       else if ((x.pz || []).some((p) => p.indexOf(q) >= 0)) s = 20;
       if (s) scored.push([s, x]);
@@ -155,6 +162,7 @@
         (x.r ? '<span class="reading">' + escapeHTML(x.r) + '</span>' : '') +
         '<span class="level">' + escapeHTML(x.l) + '</span></div>' +
       (x.rm ? '<div class="reading">' + escapeHTML(x.rm) + '</div>' : '') +
+      (function () { const vs = (x.o || []).concat(x.a || []).filter((v) => v !== x.w); return vs.length ? '<div class="tags" style="margin-top:6px"><span class="tag">其他写法</span>' + vs.map((v) => '<span class="tag">' + escapeHTML(v) + '</span>').join('') + '</div>' : ''; })() +
       '<h4>中文释义</h4><div class="meaning">' + escapeHTML(x.z || '（暂无中文释义）') + '</div>' +
       ((x.pz && x.pz.length) ? '<div class="tags">' + x.pz.map((p) => '<span class="tag">' + escapeHTML(p) + '</span>').join('') + '</div>' : '') +
       (ex.length ? '<h4>例句</h4><div class="example">' + escapeHTML(ex[0]) + '<br>' + escapeHTML(ex[1] || '') + '</div>' : '') +
@@ -479,5 +487,5 @@
   bind();
   loadData();
   // Exposed for automated checks (harmless in production).
-  window.__nj = { searchVocab, makeOptions, state, TARGET_STREAK };
+  window.__nj = { searchVocab, makeOptions, state, TARGET_STREAK, openWord };
 })();

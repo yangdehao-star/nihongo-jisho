@@ -1,6 +1,6 @@
 // Service worker: cache-first for the app shell and data files.
 // All URLs are resolved against the registration scope so the app works under a subpath (GitHub Pages).
-const VERSION = 'nj-v1';
+const VERSION = 'nj-v2';
 const CORE = ['./', './index.html', './style.css', './app.js', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './data/vocab.json', './data/grammar.json'];
