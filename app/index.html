@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./style.css">
-<script>window.addEventListener('load',function(){if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}});</script>
+<script>window.addEventListener('load',function(){if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(function(){});var r=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(r)return;r=true;window.location.reload();});}});</script>
 </head>
 <body>
 <header class="topbar">
@@ -73,6 +73,7 @@
   <section id="view-about" class="panel">
     <h2>关于</h2>
     <p>这是一个离线可用的日语学习工具，按 JLPT N5 到 N1 整理 13,332 个单词和 526 个语法点，适合个人自学使用。</p>
+    <p>当前版本号：v3</p>
     <h3>数据来源</h3>
     <ul class="about-list">
       <li>单词与语法条目：OpenJLPT（CC BY-SA 4.0）</li>

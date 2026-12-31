@@ -72,7 +72,7 @@
       state.grammar = g;
       state.byId = {};
       v.forEach((x) => { state.byId[x.id] = x; });
-      status.textContent = '';
+      status.textContent = '词库 ' + v.length + ' 词（v3）';
       renderRecent();
       renderGrammar();
       renderBook();

@@ -1,6 +1,6 @@
 // Service worker: cache-first for the app shell and data files.
 // All URLs are resolved against the registration scope so the app works under a subpath (GitHub Pages).
-const VERSION = 'nj-v2';
+const VERSION = 'nj-v3';
 const CORE = ['./', './index.html', './style.css', './app.js', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './data/vocab.json', './data/grammar.json'];
@@ -8,7 +8,9 @@ const CORE = ['./', './index.html', './style.css', './app.js', './manifest.json'
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(VERSION)
-      .then((cache) => Promise.all(CORE.map((u) => cache.add(u).catch(() => null))))
+      .then((cache) => Promise.all(CORE.map((u) => fetch(u, { cache: 'reload' })
+        .then((res) => { if (res && res.ok) return cache.put(u, res); })
+        .catch(() => null))))
       .then(() => self.skipWaiting())
   );
 });
